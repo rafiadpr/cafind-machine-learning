@@ -47,3 +47,7 @@ ipykernel==6.29.5
 # Utilities
 python-dotenv==1.0.1
 loguru==0.7.3
+
+sqlalchemy>=2.0.36
+greenlet>=3.1.1
+asyncpg>=0.29.0
