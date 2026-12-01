@@ -1,16 +1,4 @@
-"""
-Cafind — SBERT Semantic Vibe Search & Embedding Engine
-=======================================================
-Implements semantic vector search using multilingual Sentence-BERT:
-  `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
-
-Features:
-  - Memory-efficient Singleton model loader (prevents redundant model reloads).
-  - Multi-source cafe text aggregation (metadata, reviews, ABSA vibe tags).
-  - Persistent index generation: `cafe_embeddings.npy` & `cafe_id_map.json`.
-  - Semantic inference engine with cosine similarity and ABSA aspect filters.
-"""
-
+"""SBERT indexing, multi-aspect filtering, ranking and review highlights."""
 import json
 import logging
 import os
@@ -18,28 +6,23 @@ import re
 import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
-
 import numpy as np
-
-logger = logging.getLogger("cafind.sbert")
-
-# ─── File Paths ───────────────────────────────────────────────────────────────
+logger = logging.getLogger('cafind.sbert')
 CURRENT_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = CURRENT_DIR.parent.parent
-BASE_ML_DIR = PROJECT_ROOT / "machine_learning"
-PROCESSED_DATA_DIR = BASE_ML_DIR / "data" / "processed"
+PROJECT_ROOT = CURRENT_DIR.parent
+BASE_ML_DIR = PROJECT_ROOT
+PROCESSED_DATA_DIR = BASE_ML_DIR / 'data' / 'processed'
+EMBEDDINGS_FILE = PROCESSED_DATA_DIR / 'cafe_embeddings.npy'
+ID_MAP_FILE = PROCESSED_DATA_DIR / 'cafe_id_map.json'
+DEFAULT_MODEL_NAME = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
+_GENERIC_NAME_WORDS = {
+    'cafe', 'kafe', 'coffee', 'kopi', 'kedai', 'warkop', 'tempat',
+    'untuk', 'buat', 'dengan', 'yang', 'dan', 'di', 'ke', 'dari', 'for',
+}
 
-EMBEDDINGS_FILE = PROCESSED_DATA_DIR / "cafe_embeddings.npy"
-ID_MAP_FILE = PROCESSED_DATA_DIR / "cafe_id_map.json"
-
-DEFAULT_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-
-
-# ─── Singleton SBERT Model Manager ───────────────────────────────────────────
 class SBERTModelManager:
     """Thread-safe Singleton manager for loading the SentenceTransformer model."""
-
-    _instance: Optional["SBERTModelManager"] = None
+    _instance: Optional['SBERTModelManager'] = None
     _lock = threading.Lock()
     _model: Any = None
 
@@ -51,7 +34,7 @@ class SBERTModelManager:
         return cls._instance
 
     @classmethod
-    def get_model(cls, model_name: str = DEFAULT_MODEL_NAME) -> Any:
+    def get_model(cls, model_name: str=DEFAULT_MODEL_NAME) -> Any:
         """Lazily instantiates and returns the shared SentenceTransformer model."""
         if cls._model is None:
             with cls._lock:
@@ -59,24 +42,15 @@ class SBERTModelManager:
                     logger.info(f"Loading SBERT model '{model_name}' into memory...")
                     from sentence_transformers import SentenceTransformer
                     cls._model = SentenceTransformer(model_name)
-                    logger.info("SBERT model successfully initialized.")
+                    logger.info('SBERT model successfully initialized.')
         return cls._model
 
-
-# ─── Semantic Vibe Engine ─────────────────────────────────────────────────────
 class SemanticVibeEngine:
-    """Manages index creation, embedding calculation, and semantic search queries."""
 
-    def __init__(
-        self,
-        embeddings_path: Path = EMBEDDINGS_FILE,
-        id_map_path: Path = ID_MAP_FILE,
-        model_name: str = DEFAULT_MODEL_NAME
-    ):
+    def __init__(self, embeddings_path: Path=EMBEDDINGS_FILE, id_map_path: Path=ID_MAP_FILE, model_name: str=DEFAULT_MODEL_NAME):
         self.embeddings_path = embeddings_path
         self.id_map_path = id_map_path
         self.model_name = model_name
-
         self.embeddings: Optional[np.ndarray] = None
         self.cafe_records: List[Dict[str, Any]] = []
         self._load_index_if_exists()
@@ -86,15 +60,12 @@ class SemanticVibeEngine:
         if self.embeddings_path.exists() and self.id_map_path.exists():
             try:
                 self.embeddings = np.load(self.embeddings_path)
-                with open(self.id_map_path, "r", encoding="utf-8") as f:
+                with open(self.id_map_path, 'r', encoding='utf-8') as f:
                     self.cafe_records = json.load(f)
-                logger.info(
-                    f"Loaded precomputed SBERT index: {len(self.cafe_records)} cafes, "
-                    f"embedding shape {self.embeddings.shape}"
-                )
+                logger.info(f'Loaded precomputed SBERT index: {len(self.cafe_records)} cafes, embedding shape {self.embeddings.shape}')
                 return True
             except Exception as e:
-                logger.warning(f"Failed to load cached index: {e}. Index will need rebuild.")
+                logger.warning(f'Failed to load cached index: {e}. Index will need rebuild.')
         return False
 
     @staticmethod
@@ -211,6 +182,8 @@ class SemanticVibeEngine:
           3. Evaluates ABSA aspect filters / intent boosts.
           4. Returns top cafes sorted by combined score with relevant highlights.
         """
+        if limit < 1:
+            raise ValueError("Limit must be positive.")
         if self.embeddings is None or not self.cafe_records:
             loaded = self._load_index_if_exists()
             if not loaded or self.embeddings is None:
@@ -232,6 +205,8 @@ class SemanticVibeEngine:
         similarities = np.dot(self.embeddings, query_embedding)
 
         query_keywords = re.findall(r"\b\w+\b", query.lower())
+        name_keywords = [word for word in query_keywords if word not in _GENERIC_NAME_WORDS]
+        name_query = ' '.join(name_keywords)
         results = []
 
         for idx, sim in enumerate(similarities):
@@ -259,13 +234,15 @@ class SemanticVibeEngine:
                         # Aspect not yet tagged: neutral behavior, keep in results
                         pass
 
-            # Direct cafe name match boost (Hybrid Dense + Lexical search)
-            record_name_lower = record.get("name", "").lower()
-            query_clean = query.strip().lower()
-            if len(query_clean) >= 3 and query_clean in record_name_lower:
-                boost += 0.35
-            elif any(len(kw) >= 4 and kw in record_name_lower for kw in query_keywords):
-                boost += 0.15
+            if name_keywords:
+                record_words = re.findall(r"\b\w+\b", record.get("name", "").lower())
+                name_phrase = ' '.join(word for word in record_words if word not in _GENERIC_NAME_WORDS)
+                if record_words == query_keywords or (
+                    len(name_query) >= 3 and f' {name_query} ' in f' {name_phrase} '
+                ):
+                    boost += 0.35
+                elif any(len(word) >= 4 and word in record_words for word in name_keywords):
+                    boost += 0.15
 
             if not filter_match:
                 continue

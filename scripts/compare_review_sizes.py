@@ -8,7 +8,7 @@ import sys
 import time
 
 ML_DIR = Path(__file__).resolve().parents[1]
-BACKEND_DIR = Path(os.environ.get('CAFIND_BACKEND_DIR', str(ML_DIR.parent/'backend'))).resolve()
+BACKEND_DIR = Path(os.environ.get('CAFIND_BACKEND_DIR', str(ML_DIR.parent/'cafind-backend'))).resolve()
 sys.path.insert(0,str(ML_DIR))
 sys.path.insert(0,str(BACKEND_DIR))
 
@@ -43,6 +43,8 @@ def main():
     allowed=(BACKEND_DIR/'.runtime/ml-comparisons/runs').resolve()
     if not args.output_dir.resolve().is_relative_to(allowed):
         parser.error('Output harus berada di .runtime/ml-comparisons/runs backend.')
+    from dotenv import load_dotenv
+    load_dotenv(BACKEND_DIR / '.env')
     from src.review_size_comparison import validate_sizes,clean_snapshot,compare_review_sizes
     validate_sizes(args.sizes)
     print('--- STEP 1: Membaca snapshot database tanpa perubahan ---',flush=True)
