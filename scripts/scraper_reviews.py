@@ -62,8 +62,8 @@ async def raise_if_review_access_blocked(page: Page, *, include_limited: bool = 
         for message in await messages.all():
             if await message.is_visible():
                 raise ReviewAccessError(
-                    "Google Maps menampilkan akses terbatas. Jalankan --login-only dan "
-                    "pastikan seluruh ulasan bisa dibuka manual sebelum mencoba --resume."
+                    "Google Maps menampilkan akses terbatas pada panel ulasan. "
+                    "Periksa akses ulasan secara manual dengan --login-only dan pilihan --browser yang sama."
                 )
 
 
