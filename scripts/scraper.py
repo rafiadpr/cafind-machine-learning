@@ -81,20 +81,18 @@ SEARCH_QUERIES = [
 ]
 
 # Limits
-MAX_CAFES_PER_QUERY = 60      # Google Maps typically shows up to 60 per search
-MAX_REVIEWS_PER_CAFE = 20     # 20 reviews per cafe default as required
+MAX_CAFES_PER_QUERY = 50      # Google Maps typically shows up to 60 per search
+MAX_REVIEWS_PER_CAFE = 30     # 20 reviews per cafe default as required
 SCROLL_PAUSE_MS = 1200        # Milliseconds between scrolls (be polite to Google)
 ACTION_DELAY_MS = (800, 1800) # Random delay range between actions (min, max)
 
 # ─── Logging ──────────────────────────────────────────────────────────────────
 
-DATA_RAW.mkdir(parents=True, exist_ok=True)
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler(DATA_RAW / "scraper.log", encoding="utf-8"),
     ],
 )
 log = logging.getLogger("cafind.scraper")
@@ -397,6 +395,7 @@ async def run_scraper(
     if browser not in {"chromium", "chrome"}:
         raise ValueError("Browser harus chromium atau chrome")
     profile_dir = CHROME_DATA_DIR if browser == "chrome" else USER_DATA_DIR
+    log.info("Profil browser (%s): %s", browser, profile_dir.resolve())
     if login_only and browser == "chrome":
         await asyncio.to_thread(login_in_regular_chrome, profile_dir)
         return
@@ -611,6 +610,12 @@ def main() -> None:
         parser.error("--login-only memerlukan browser terlihat; hapus --headless")
     if args.max_cafes < 1 or args.reviews_per_cafe < 1:
         parser.error("--max-cafes dan --reviews-per-cafe harus lebih dari 0")
+
+    log_dir = args.output_dir or DATA_RAW
+    log_dir.mkdir(parents=True, exist_ok=True)
+    handler = logging.FileHandler(log_dir / "scraper.log", encoding="utf-8")
+    handler.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(message)s"))
+    log.addHandler(handler)
 
     queries = [args.query] if args.query else (["direct place"] if args.place_url else SEARCH_QUERIES)
 
