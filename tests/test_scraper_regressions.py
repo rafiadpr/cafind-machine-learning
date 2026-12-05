@@ -1,4 +1,4 @@
-"""Offline regressions: python -m unittest machine_learning.tests.test_scraper_regressions -v."""
+"""Offline regressions: python -m pytest tests/test_scraper_regressions.py -v."""
 
 import csv
 import asyncio
@@ -6,16 +6,18 @@ import subprocess
 import tempfile
 import time
 import unittest
+
+import pytest
 from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
 
-from machine_learning.scripts import scraper
-from machine_learning.scripts import scraper_browser
-from machine_learning.scripts.scraper_browser import launch_browser
-from machine_learning.scripts.scraper_reviews import (
+from scripts import scraper
+from scripts import scraper_browser
+from scripts.scraper_browser import launch_browser
+from scripts.scraper_reviews import (
     ReviewAccessError,
     ReviewPanelError,
     dismiss_popups,
@@ -24,11 +26,11 @@ from machine_learning.scripts.scraper_reviews import (
     review_counts,
     original_review_text,
 )
-from machine_learning.scripts.scraper_storage import load_resume_state, upsert_cafe_csv
-from machine_learning.scripts.scraper_details import extract_overview_details
-from machine_learning.scripts.scraper_parsers import parse_price_range
-from machine_learning.scripts.scraper_navigation import open_cafe_page, same_place, save_failure_diagnostics, indonesian_maps_url
-from machine_learning.scripts.prepare_review_language_repair import propose_changes, build_sql, sql_text
+from scripts.scraper_storage import load_resume_state, upsert_cafe_csv
+from scripts.scraper_details import extract_overview_details
+from scripts.scraper_parsers import parse_price_range
+from scripts.scraper_navigation import open_cafe_page, same_place, save_failure_diagnostics, indonesian_maps_url
+from scripts.prepare_review_language_repair import propose_changes, build_sql, sql_text
 
 
 class ResumeTests(unittest.TestCase):
@@ -397,6 +399,10 @@ class ReviewDOMTests(BrowserDOMTestCase):
 
 
 class PersistentProfileTests(unittest.IsolatedAsyncioTestCase):
+    @pytest.fixture(autouse=True)
+    def set_profile_directory(self, tmp_path):
+        self.profile = tmp_path / "profile"
+
     async def test_browser_reuses_saved_session_in_dedicated_profile(self):
         await self.check_saved_session("chromium")
 
@@ -408,23 +414,21 @@ class PersistentProfileTests(unittest.IsolatedAsyncioTestCase):
         await self.check_saved_session("chrome")
 
     async def check_saved_session(self, browser):
-        with tempfile.TemporaryDirectory() as temp:
-            async with async_playwright() as pw:
-                profile = Path(temp) / "profile"
-                context = await launch_browser(pw, profile, headless=True, browser=browser)
-                try:
-                    await context.add_cookies([{
-                        "name": "test_session", "value": "saved", "url": "https://example.test",
-                        "expires": time.time() + 3600,
-                    }])
-                finally:
-                    await context.close()
-                context = await launch_browser(pw, profile, headless=True, browser=browser)
-                try:
-                    cookies = await context.cookies("https://example.test")
-                    self.assertTrue(any(c["name"] == "test_session" and c["value"] == "saved" for c in cookies))
-                finally:
-                    await context.close()
+        async with async_playwright() as pw:
+            context = await launch_browser(pw, self.profile, headless=True, browser=browser)
+            try:
+                await context.add_cookies([{
+                    "name": "test_session", "value": "saved", "url": "https://example.test",
+                    "expires": time.time() + 3600,
+                }])
+            finally:
+                await context.close()
+            context = await launch_browser(pw, self.profile, headless=True, browser=browser)
+            try:
+                cookies = await context.cookies("https://example.test")
+                self.assertTrue(any(c["name"] == "test_session" and c["value"] == "saved" for c in cookies))
+            finally:
+                await context.close()
 
 
 class OrchestrationTests(unittest.IsolatedAsyncioTestCase):
