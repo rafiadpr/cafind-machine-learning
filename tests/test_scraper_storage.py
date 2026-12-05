@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from machine_learning.scripts import scraper_storage as storage
+from scripts import scraper_storage as storage
 
 
 class CsvStorageTests(unittest.TestCase):
