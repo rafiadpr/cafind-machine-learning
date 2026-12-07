@@ -1,0 +1,2366 @@
+{
+  "validasi": {
+    "sebelum": {
+      "jumlah_ulasan": 24,
+      "jumlah_pasangan": 96,
+      "jumlah_aspek_hadir": 31,
+      "accuracy": 0.9479166666666666,
+      "accuracy_polaritas": 0.8709677419354839,
+      "macro_f1_aspek": 0.9415584415584415,
+      "metrik_per_aspek": {
+        "ambience": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1-score": 0.8571428571428571,
+          "support": 4.0,
+          "confusion_matrix": [
+            [
+              20,
+              0
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        "facility": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 19.0,
+          "confusion_matrix": [
+            [
+              5,
+              0
+            ],
+            [
+              0,
+              19
+            ]
+          ]
+        },
+        "price": {
+          "precision": 0.8333333333333334,
+          "recall": 1.0,
+          "f1-score": 0.9090909090909091,
+          "support": 5.0,
+          "confusion_matrix": [
+            [
+              18,
+              1
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        },
+        "food_beverage": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0,
+          "confusion_matrix": [
+            [
+              21,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        }
+      },
+      "metrik_polaritas": {
+        "positive": {
+          "precision": 0.9285714285714286,
+          "recall": 0.8125,
+          "f1-score": 0.8666666666666667,
+          "support": 16.0
+        },
+        "negative": {
+          "precision": 1.0,
+          "recall": 0.9,
+          "f1-score": 0.9473684210526315,
+          "support": 10.0
+        },
+        "neutral": {
+          "precision": 0.7142857142857143,
+          "recall": 1.0,
+          "f1-score": 0.8333333333333334,
+          "support": 5.0
+        },
+        "micro avg": {
+          "precision": 0.9,
+          "recall": 0.8709677419354839,
+          "f1-score": 0.8852459016393442,
+          "support": 31.0
+        },
+        "macro avg": {
+          "precision": 0.8809523809523809,
+          "recall": 0.9041666666666667,
+          "f1-score": 0.8824561403508772,
+          "support": 31.0
+        },
+        "weighted avg": {
+          "precision": 0.9170506912442397,
+          "recall": 0.8709677419354839,
+          "f1-score": 0.8873231465761178,
+          "support": 31.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          13,
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          9,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          64
+        ]
+      ],
+      "confusion_matrix_polaritas": [
+        [
+          13,
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          9,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "urutan_kelas": [
+        "positive",
+        "negative",
+        "neutral",
+        "absent"
+      ],
+      "prediksi": [
+        {
+          "id": "V001",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V001",
+          "aspek": "facility",
+          "acuan": "negative",
+          "prediksi": "negative",
+          "confidence": 0.8755,
+          "kutipan": "Wi-Fi di dekat kasir tidak cepat saat saya pakai"
+        },
+        {
+          "id": "V001",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V001",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V002",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V002",
+          "aspek": "facility",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.9143,
+          "kutipan": "Wi-Fi di dekat kasir cepat saat saya pakai"
+        },
+        {
+          "id": "V002",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V002",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V003",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V003",
+          "aspek": "facility",
+          "acuan": "negative",
+          "prediksi": "negative",
+          "confidence": 0.8755,
+          "kutipan": "Wifi di ruangan bawah nggak kencang"
+        },
+        {
+          "id": "V003",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V003",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V004",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V004",
+          "aspek": "facility",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.9143,
+          "kutipan": "Wifi di ruangan bawah kencang"
+        },
+        {
+          "id": "V004",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V004",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V005",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V005",
+          "aspek": "facility",
+          "acuan": "negative",
+          "prediksi": "negative",
+          "confidence": 0.8942,
+          "kutipan": "Wifi malam ini gak terlalu kenceng"
+        },
+        {
+          "id": "V005",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V005",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V006",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V006",
+          "aspek": "facility",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.9143,
+          "kutipan": "Wifi malam ini kenceng"
+        },
+        {
+          "id": "V006",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V006",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V007",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V007",
+          "aspek": "facility",
+          "acuan": "negative",
+          "prediksi": "negative",
+          "confidence": 0.9124,
+          "kutipan": "Wi-Fi di lantai dua kurang cepat"
+        },
+        {
+          "id": "V007",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V007",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V008",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V008",
+          "aspek": "facility",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.9143,
+          "kutipan": "Wi-Fi di lantai dua cepat"
+        },
+        {
+          "id": "V008",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V008",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V009",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V009",
+          "aspek": "facility",
+          "acuan": "neutral",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Sandi Wi-Fi tertulis di kartu pada setiap meja"
+        },
+        {
+          "id": "V009",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V009",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V010",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V010",
+          "aspek": "facility",
+          "acuan": "neutral",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Wi-Fi tersedia di area dalam dan di teras"
+        },
+        {
+          "id": "V010",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V010",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V011",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V011",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V011",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V011",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V012",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V012",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V012",
+          "aspek": "price",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.9143,
+          "kutipan": "harga minumannya terjangkau"
+        },
+        {
+          "id": "V012",
+          "aspek": "food_beverage",
+          "acuan": "negative",
+          "prediksi": "negative",
+          "confidence": 0.8755,
+          "kutipan": "Kopinya hambar"
+        },
+        {
+          "id": "V013",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V013",
+          "aspek": "facility",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.9143,
+          "kutipan": "Cocok untuk wfc krn wifi kenceng"
+        },
+        {
+          "id": "V013",
+          "aspek": "price",
+          "acuan": "positive",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "harga affordable"
+        },
+        {
+          "id": "V013",
+          "aspek": "food_beverage",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.865,
+          "kutipan": "Rasa enak"
+        },
+        {
+          "id": "V014",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V014",
+          "aspek": "facility",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.9289,
+          "kutipan": "Warkop murah dan wifi kencang"
+        },
+        {
+          "id": "V014",
+          "aspek": "price",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.9289,
+          "kutipan": "Warkop murah dan wifi kencang"
+        },
+        {
+          "id": "V014",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V015",
+          "aspek": "ambience",
+          "acuan": "positive",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V015",
+          "aspek": "facility",
+          "acuan": "positive",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "tempatnyaa nyamann dn wifi nya lancar poll"
+        },
+        {
+          "id": "V015",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V015",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V016",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V016",
+          "aspek": "facility",
+          "acuan": "negative",
+          "prediksi": "negative",
+          "confidence": 0.8942,
+          "kutipan": "Wifi-nya lemot banget udh 2 harian"
+        },
+        {
+          "id": "V016",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "SEKELAS AADK GAMAMPU BAYAR WIFI"
+        },
+        {
+          "id": "V016",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V017",
+          "aspek": "ambience",
+          "acuan": "negative",
+          "prediksi": "negative",
+          "confidence": 0.8755,
+          "kutipan": "outdoor nya berisik suara kipas #mahasiswapenasaran next ga kesini lagi tengss"
+        },
+        {
+          "id": "V017",
+          "aspek": "facility",
+          "acuan": "negative",
+          "prediksi": "negative",
+          "confidence": 0.8755,
+          "kutipan": "wifi lemot poll"
+        },
+        {
+          "id": "V017",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V017",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V018",
+          "aspek": "ambience",
+          "acuan": "negative",
+          "prediksi": "positive",
+          "confidence": 0.8894,
+          "kutipan": "area outdoor nya jg kayak ga keurus kotor bgt dari daun2"
+        },
+        {
+          "id": "V018",
+          "aspek": "facility",
+          "acuan": "negative",
+          "prediksi": "negative",
+          "confidence": 0.8755,
+          "kutipan": "wifi nya lemot ga cocok buat wfc"
+        },
+        {
+          "id": "V018",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V018",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V019",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V019",
+          "aspek": "facility",
+          "acuan": "neutral",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "free wifi"
+        },
+        {
+          "id": "V019",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V019",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V020",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V020",
+          "aspek": "facility",
+          "acuan": "neutral",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "ada Wifi"
+        },
+        {
+          "id": "V020",
+          "aspek": "price",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.9143,
+          "kutipan": "Makanannya terjangkau semua rata-rata Rp10"
+        },
+        {
+          "id": "V020",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V021",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V021",
+          "aspek": "facility",
+          "acuan": "neutral",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Untuk parkir free"
+        },
+        {
+          "id": "V021",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V021",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V022",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V022",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V022",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V022",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V023",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V023",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V023",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V023",
+          "aspek": "food_beverage",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.8842,
+          "kutipan": "Kopinya enak banget"
+        },
+        {
+          "id": "V024",
+          "aspek": "ambience",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.865,
+          "kutipan": "tempatnya nyaman dan harga terjangkauu"
+        },
+        {
+          "id": "V024",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "V024",
+          "aspek": "price",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.865,
+          "kutipan": "tempatnya nyaman dan harga terjangkauu"
+        },
+        {
+          "id": "V024",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        }
+      ]
+    }
+  },
+  "uji": {
+    "sebelum": {
+      "jumlah_ulasan": 39,
+      "jumlah_pasangan": 156,
+      "jumlah_aspek_hadir": 46,
+      "accuracy": 0.7051282051282052,
+      "accuracy_polaritas": 0.2826086956521739,
+      "macro_f1_aspek": 0.6646289146289146,
+      "metrik_per_aspek": {
+        "ambience": {
+          "precision": 0.5555555555555556,
+          "recall": 0.8333333333333334,
+          "f1-score": 0.6666666666666666,
+          "support": 12.0,
+          "confusion_matrix": [
+            [
+              19,
+              8
+            ],
+            [
+              2,
+              10
+            ]
+          ]
+        },
+        "facility": {
+          "precision": 0.7142857142857143,
+          "recall": 0.45454545454545453,
+          "f1-score": 0.5555555555555556,
+          "support": 11.0,
+          "confusion_matrix": [
+            [
+              26,
+              2
+            ],
+            [
+              6,
+              5
+            ]
+          ]
+        },
+        "price": {
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1-score": 0.5714285714285714,
+          "support": 5.0,
+          "confusion_matrix": [
+            [
+              34,
+              0
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        },
+        "food_beverage": {
+          "precision": 0.8421052631578947,
+          "recall": 0.8888888888888888,
+          "f1-score": 0.8648648648648649,
+          "support": 18.0,
+          "confusion_matrix": [
+            [
+              18,
+              3
+            ],
+            [
+              2,
+              16
+            ]
+          ]
+        }
+      },
+      "metrik_polaritas": {
+        "positive": {
+          "precision": 0.6666666666666666,
+          "recall": 0.4,
+          "f1-score": 0.5,
+          "support": 20.0
+        },
+        "negative": {
+          "precision": 0.75,
+          "recall": 0.15789473684210525,
+          "f1-score": 0.2608695652173913,
+          "support": 19.0
+        },
+        "neutral": {
+          "precision": 0.11764705882352941,
+          "recall": 0.2857142857142857,
+          "f1-score": 0.16666666666666666,
+          "support": 7.0
+        },
+        "micro avg": {
+          "precision": 0.3939393939393939,
+          "recall": 0.2826086956521739,
+          "f1-score": 0.3291139240506329,
+          "support": 46.0
+        },
+        "macro avg": {
+          "precision": 0.511437908496732,
+          "recall": 0.28120300751879695,
+          "f1-score": 0.30917874396135264,
+          "support": 46.0
+        },
+        "weighted avg": {
+          "precision": 0.617540494458653,
+          "recall": 0.2826086956521739,
+          "f1-score": 0.35050409577819786,
+          "support": 46.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          8,
+          1,
+          6,
+          5
+        ],
+        [
+          3,
+          3,
+          9,
+          4
+        ],
+        [
+          1,
+          0,
+          2,
+          4
+        ],
+        [
+          2,
+          0,
+          11,
+          97
+        ]
+      ],
+      "confusion_matrix_polaritas": [
+        [
+          8,
+          1,
+          6,
+          5
+        ],
+        [
+          3,
+          3,
+          9,
+          4
+        ],
+        [
+          1,
+          0,
+          2,
+          4
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "urutan_kelas": [
+        "positive",
+        "negative",
+        "neutral",
+        "absent"
+      ],
+      "prediksi": [
+        {
+          "id": "U001",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "positive",
+          "confidence": 0.8705,
+          "kutipan": "kuahnya gak panas"
+        },
+        {
+          "id": "U001",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U001",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U001",
+          "aspek": "food_beverage",
+          "acuan": "negative",
+          "prediksi": "positive",
+          "confidence": 0.865,
+          "kutipan": "nasi hainannya kering"
+        },
+        {
+          "id": "U002",
+          "aspek": "ambience",
+          "acuan": "negative",
+          "prediksi": "negative",
+          "confidence": 0.8942,
+          "kutipan": "sama pegawainya kerjanya berisik banget"
+        },
+        {
+          "id": "U002",
+          "aspek": "facility",
+          "acuan": "negative",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U002",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U002",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U003",
+          "aspek": "ambience",
+          "acuan": "positive",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Tempat cocok buat nongkrong smaa temen dan cocok juga buat ngedate"
+        },
+        {
+          "id": "U003",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U003",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U003",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U004",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U004",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U004",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U004",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U006",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U006",
+          "aspek": "facility",
+          "acuan": "negative",
+          "prediksi": "negative",
+          "confidence": 0.8755,
+          "kutipan": "gak recommend buat nugas"
+        },
+        {
+          "id": "U006",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U006",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U007",
+          "aspek": "ambience",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.9033,
+          "kutipan": "Suasana nyaman dan tenang"
+        },
+        {
+          "id": "U007",
+          "aspek": "facility",
+          "acuan": "neutral",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U007",
+          "aspek": "price",
+          "acuan": "positive",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U007",
+          "aspek": "food_beverage",
+          "acuan": "neutral",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U010",
+          "aspek": "ambience",
+          "acuan": "positive",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U010",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U010",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U010",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U014",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Tolong diatur tempat duduknya"
+        },
+        {
+          "id": "U014",
+          "aspek": "facility",
+          "acuan": "neutral",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "jika tamu dateng sendirian diarahkan ke meja yang berisi kapasitas minimal 2 orang …"
+        },
+        {
+          "id": "U014",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U014",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U017",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U017",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U017",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U017",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U018",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U018",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U018",
+          "aspek": "price",
+          "acuan": "negative",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U018",
+          "aspek": "food_beverage",
+          "acuan": "negative",
+          "prediksi": "positive",
+          "confidence": 0.865,
+          "kutipan": "kuahnya enak"
+        },
+        {
+          "id": "U024",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U024",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U024",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U024",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U026",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "hi kakk terima kasih sudah mampir ke tempat kami"
+        },
+        {
+          "id": "U026",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U026",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U026",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U028",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Baru pertama kali datang di tempat ini dan sudah kapok banget"
+        },
+        {
+          "id": "U028",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U028",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U028",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U029",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Tempat duduknya Perlu Di tambah lagi ya"
+        },
+        {
+          "id": "U029",
+          "aspek": "facility",
+          "acuan": "negative",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U029",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U029",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U030",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U030",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U030",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U030",
+          "aspek": "food_beverage",
+          "acuan": "negative",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "‼️⚠️⚠️⚠️KERACUNAN MAKANAN"
+        },
+        {
+          "id": "U033",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U033",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U033",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U033",
+          "aspek": "food_beverage",
+          "acuan": "negative",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Kopi butter nya encer tidak terasa kopi"
+        },
+        {
+          "id": "U036",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Pelayanan kopi jaya di ijen lama banget take away 20 menit kondisi toko sepi beda sama kopi jaya tempat lain"
+        },
+        {
+          "id": "U036",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U036",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U036",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Pelayanan kopi jaya di ijen lama banget take away 20 menit kondisi toko sepi beda sama kopi jaya tempat lain"
+        },
+        {
+          "id": "U037",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U037",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U037",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U037",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U039",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U039",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "tukang parkir gaada sopan samsek"
+        },
+        {
+          "id": "U039",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U039",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "gaada ramahnya sama sekali cuma di kopi jaya buring ini"
+        },
+        {
+          "id": "U040",
+          "aspek": "ambience",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.865,
+          "kutipan": "Tempat yang asyik buat ngopi"
+        },
+        {
+          "id": "U040",
+          "aspek": "facility",
+          "acuan": "neutral",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U040",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U040",
+          "aspek": "food_beverage",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.865,
+          "kutipan": "Makanannya enak dengan pilihan menu yang beragam"
+        },
+        {
+          "id": "U043",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U043",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U043",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U043",
+          "aspek": "food_beverage",
+          "acuan": "negative",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Terus sekarang baru kejadian beli geprek sambal matah sambalnya dikit banget sumpah kayak nggak ada sambalnya minta tolong dong kopi studio kota lama yang bener masa terjadi berkali kali 1 atau 2 kali masih di maklumi"
+        },
+        {
+          "id": "U046",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U046",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U046",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U046",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U049",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U049",
+          "aspek": "facility",
+          "acuan": "negative",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Wifi minus"
+        },
+        {
+          "id": "U049",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U049",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U050",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U050",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U050",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U050",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U053",
+          "aspek": "ambience",
+          "acuan": "positive",
+          "prediksi": "negative",
+          "confidence": 0.7925,
+          "kutipan": "Banyak outlet makanan tempat tidak terlalu luas"
+        },
+        {
+          "id": "U053",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U053",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U053",
+          "aspek": "food_beverage",
+          "acuan": "negative",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Banyak outlet makanan tempat tidak terlalu luas"
+        },
+        {
+          "id": "U054",
+          "aspek": "ambience",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.8894,
+          "kutipan": "Tempatnya nyaman"
+        },
+        {
+          "id": "U054",
+          "aspek": "facility",
+          "acuan": "negative",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U054",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U054",
+          "aspek": "food_beverage",
+          "acuan": "negative",
+          "prediksi": "positive",
+          "confidence": 0.865,
+          "kutipan": "Bbrp menu yg sy pesan datangnya terlalu lam"
+        },
+        {
+          "id": "U063",
+          "aspek": "ambience",
+          "acuan": "positive",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Tempat ngopi d malam hari paling mantab"
+        },
+        {
+          "id": "U063",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U063",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U063",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U067",
+          "aspek": "ambience",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.865,
+          "kutipan": "tempat nyaman untuk nongkrong bersama teman-teman di malam hari"
+        },
+        {
+          "id": "U067",
+          "aspek": "facility",
+          "acuan": "neutral",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U067",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U067",
+          "aspek": "food_beverage",
+          "acuan": "positive",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "dan ada beberapa pilihan kopi susu dengan berbagai tingkat kekuatan kopi"
+        },
+        {
+          "id": "U068",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U068",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U068",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U068",
+          "aspek": "food_beverage",
+          "acuan": "positive",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U069",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U069",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U069",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U069",
+          "aspek": "food_beverage",
+          "acuan": "negative",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "rasa nya terlalu aneh dan bikin enek"
+        },
+        {
+          "id": "U071",
+          "aspek": "ambience",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.9033,
+          "kutipan": "Overall enak dan nyaman"
+        },
+        {
+          "id": "U071",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U071",
+          "aspek": "price",
+          "acuan": "positive",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "dari segi harga"
+        },
+        {
+          "id": "U071",
+          "aspek": "food_beverage",
+          "acuan": "positive",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Overall enak dan nyaman"
+        },
+        {
+          "id": "U074",
+          "aspek": "ambience",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.865,
+          "kutipan": "TempatNYa NYaman Buat Nongkii"
+        },
+        {
+          "id": "U074",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U074",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U074",
+          "aspek": "food_beverage",
+          "acuan": "positive",
+          "prediksi": "positive",
+          "confidence": 0.9124,
+          "kutipan": "Dan Enak Banget Menu2NYa Jossss PeLayananNYa MBakNYa Ramah"
+        },
+        {
+          "id": "U078",
+          "aspek": "ambience",
+          "acuan": "positive",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U078",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "positive",
+          "confidence": 0.8842,
+          "kutipan": "Oke banget tempatnya cocok buat wfc sm kumpul keluarga"
+        },
+        {
+          "id": "U078",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U078",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U079",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "kopi rasa air ini gimana konsep nya ya"
+        },
+        {
+          "id": "U079",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U079",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U079",
+          "aspek": "food_beverage",
+          "acuan": "negative",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Next time klo cari karyawan dtes dulu ya dia bisa bikin kopi apa g"
+        },
+        {
+          "id": "U084",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Menurutku makanan dengan konsep dimsum yg harganya lumayan sih rasanya biasa aja"
+        },
+        {
+          "id": "U084",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U084",
+          "aspek": "price",
+          "acuan": "negative",
+          "prediksi": "negative",
+          "confidence": 0.8332,
+          "kutipan": "harusnya kalau harganya agak mahal kualitas rasanya harusnya oke"
+        },
+        {
+          "id": "U084",
+          "aspek": "food_beverage",
+          "acuan": "negative",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "Menurutku makanan dengan konsep dimsum yg harganya lumayan sih rasanya biasa aja"
+        },
+        {
+          "id": "U086",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U086",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U086",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U086",
+          "aspek": "food_beverage",
+          "acuan": "neutral",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "ini konsepnya emang nasi beras kah"
+        },
+        {
+          "id": "U088",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U088",
+          "aspek": "facility",
+          "acuan": "negative",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "wifi minus tdk diberitahu dr awal"
+        },
+        {
+          "id": "U088",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U088",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U089",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U089",
+          "aspek": "facility",
+          "acuan": "neutral",
+          "prediksi": "positive",
+          "confidence": 0.865,
+          "kutipan": "kalau ga niat kerja ngga usah kerja"
+        },
+        {
+          "id": "U089",
+          "aspek": "price",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U089",
+          "aspek": "food_beverage",
+          "acuan": "absent",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "ngasih makanan juga ga ada senyum"
+        },
+        {
+          "id": "U090",
+          "aspek": "ambience",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U090",
+          "aspek": "facility",
+          "acuan": "absent",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U090",
+          "aspek": "price",
+          "acuan": "positive",
+          "prediksi": "absent",
+          "confidence": null,
+          "kutipan": null
+        },
+        {
+          "id": "U090",
+          "aspek": "food_beverage",
+          "acuan": "positive",
+          "prediksi": "neutral",
+          "confidence": 0.7,
+          "kutipan": "katanya dirty latte nya enakk"
+        }
+      ]
+    }
+  }
+}
