@@ -14,11 +14,13 @@ Output:
     data/processed/absa_train.csv      — ABSA training-ready format
 
 Indonesian NLP notes:
-    - We use Sastrawi for stemming (Indonesian morphological analyzer)
+    - CSV cleaning preserves word forms for downstream analysis
     - Slang/informal words are normalized via a custom slang dictionary
     - Emojis are converted to text sentiment markers, not stripped
       (emojis carry strong sentiment signals in Indonesian reviews)
 """
+
+from __future__ import annotations
 
 import logging
 import re
@@ -26,8 +28,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-import pandas as pd
-from tqdm import tqdm
+
 
 # ─── Paths ────────────────────────────────────────────────────────────────────
 
@@ -155,11 +156,10 @@ def normalize_slang(text: str) -> str:
     We apply word-boundary matching to avoid replacing substrings.
     e.g. 'dr' should not replace 'drama'.
     """
-    words = text.split()
-    return " ".join(SLANG_MAP.get(w.lower(), w) for w in words)
+    return re.sub(r"\b\w+\b", lambda match: SLANG_MAP.get(match.group().lower(), match.group()), text)
 
 
-def clean_text(text: str) -> str:
+def clean_text(text: str, *, trace=None) -> str:
     """Full cleaning pipeline for a single review text.
     
     Order matters:
@@ -174,10 +174,18 @@ def clean_text(text: str) -> str:
     if not isinstance(text, str) or not text.strip():
         return ""
 
-    text = normalize_unicode(text)
-    text = replace_emojis(text)
-    text = text.lower()
-    text = normalize_slang(text)
+    for label, transform in (
+        ("Normalisasi Unicode", normalize_unicode),
+        ("Pemetaan emoji", replace_emojis),
+        ("Huruf kecil", str.lower),
+        ("Normalisasi ragam informal", normalize_slang),
+    ):
+        before = text
+        text = transform(text)
+        if trace is not None:
+            trace.append((label, before, text))
+
+    before = text
 
     # Remove URLs
     text = re.sub(r"https?://\S+|www\.\S+", " ", text)
@@ -190,7 +198,12 @@ def clean_text(text: str) -> str:
     # Collapse multiple spaces/newlines
     text = re.sub(r"\s+", " ", text).strip()
 
+    if trace is not None:
+        trace.append(("Pembersihan", before, text))
     return text
+
+
+MIN_REVIEW_WORDS = 5
 
 
 def compute_text_stats(text: str) -> dict:
@@ -235,6 +248,9 @@ def preprocess_reviews(df_reviews: pd.DataFrame) -> pd.DataFrame:
     """Clean review text and compute quality metrics."""
     log.info(f"Processing {len(df_reviews):,} reviews...")
 
+    import pandas as pd
+    from tqdm import tqdm
+
     tqdm.pandas(desc="Cleaning review text")
 
     # Apply full text cleaning pipeline
@@ -246,7 +262,7 @@ def preprocess_reviews(df_reviews: pd.DataFrame) -> pd.DataFrame:
 
     # Filter: remove reviews that are too short (< 5 words) or empty after cleaning
     before = len(df_reviews)
-    df_reviews = df_reviews[df_reviews["word_count"] >= 5].reset_index(drop=True)
+    df_reviews = df_reviews[df_reviews["word_count"] >= MIN_REVIEW_WORDS].reset_index(drop=True)
     log.info(f"  Removed {before - len(df_reviews):,} too-short reviews (< 5 words)")
 
     # Normalize rating to float
@@ -289,6 +305,8 @@ def create_absa_template(df_reviews: pd.DataFrame) -> pd.DataFrame:
 
 
 def run() -> None:
+    import pandas as pd
+
     DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
 
     # ── Load raw data ──
@@ -298,3 +316,40 @@ def run() -> None:
             "  python scripts/scraper.py\n"
             "Or load a Kaggle dataset:\n"
             "  python scripts/dataset_loader.py --input data/raw/your_dataset.csv"
+        )
+        sys.exit(1)
+
+    df_cafes = pd.read_csv(CAFES_CSV)
+    df_reviews = pd.read_csv(REVIEWS_CSV)
+
+    log.info(f"Raw data loaded: {len(df_cafes):,} cafes, {len(df_reviews):,} reviews")
+
+    # ── Process ──
+    df_cafes_clean = preprocess_cafes(df_cafes)
+    df_reviews_clean = preprocess_reviews(df_reviews)
+
+    # Only keep reviews for cafes that survived dedup
+    valid_cafe_ids = set(df_cafes_clean["cafe_id"])
+    df_reviews_clean = df_reviews_clean[
+        df_reviews_clean["cafe_id"].isin(valid_cafe_ids)
+    ].reset_index(drop=True)
+
+    df_absa = create_absa_template(df_reviews_clean)
+
+    # ── Save ──
+    df_cafes_clean.to_csv(CAFES_CLEAN, index=False)
+    df_reviews_clean.to_csv(REVIEWS_CLEAN, index=False)
+    df_absa.to_csv(ABSA_TRAIN, index=False)
+
+    log.info("\nPreprocessing complete!")
+    log.info(f"  Cafes   : {len(df_cafes):,}  -> {len(df_cafes_clean):,}  -> {CAFES_CLEAN}")
+    log.info(f"  Reviews : {len(df_reviews):,}  -> {len(df_reviews_clean):,}  -> {REVIEWS_CLEAN}")
+    log.info(f"  ABSA template: {len(df_absa):,} rows  -> {ABSA_TRAIN}")
+    log.info(
+        "\nNext step: manually label a subset in data/labeled/ for ABSA training,\n"
+        "or run weak supervision in train_absa.py"
+    )
+
+
+if __name__ == "__main__":
+    run()
