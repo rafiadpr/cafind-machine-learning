@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from machine_learning.scripts.export_database_csv import prepare_rows, write_snapshot
+from scripts.export_database_csv import prepare_rows, write_snapshot
 
 
 class DatabaseCsvExportTests(unittest.TestCase):

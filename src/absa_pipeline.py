@@ -1,16 +1,54 @@
 """Rule-based Indonesian aspect sentiment extraction and database synchronization."""
+import json
 import logging
 import re
 import sys
 import uuid
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 logger = logging.getLogger('cafind.absa')
-ASPECT_LEXICONS: Dict[str, List[str]] = {'ambience': ['suasana', 'tempat', 'estetik', 'aesthetic', 'esthetic', 'cozy', 'nyaman', 'tenang', 'hening', 'damai', 'bising', 'ramai', 'berisik', 'sejuk', 'adem', 'panas', 'pengap', 'outdoor', 'indoor', 'luar ruangan', 'dalam ruangan', 'taman', 'garden', 'rooftop', 'view', 'pemandangan', 'dekorasi', 'interior', 'spot foto', 'foto', 'ootd', 'instagramable', 'instagenic', 'vintage', 'industrial', 'konsep', 'bersih', 'kotor', 'rapi', 'nuansa', 'vibes', 'vibe'], 'facility': ['wifi', 'wi-fi', 'internet', 'koneksi', 'colokan', 'stopkontak', 'stop kontak', 'steker', 'listrik', 'charger', 'meja', 'meja kerja', 'kursi', 'tempat duduk', 'nugas', 'wfc', 'kerja', 'laptop', 'parkir', 'parkiran', 'tukang parkir', 'musholla', 'mushola', 'tempat ibadah', 'sholat', 'toilet', 'kamar mandi', 'wc', 'ac', 'pendingin', 'kipas', 'smoking area', 'area merokok'], 'price': ['harga', 'biaya', 'bayar', 'tarif', 'murah', 'terjangkau', 'ramah kantong', 'ramah dompet', 'kantong mahasiswa', 'hemat', 'murmer', 'bersahabat', 'merakyat', 'pas di kantong', 'mahal', 'pricey', 'kemahalan', 'kantong jebol', 'worth it', 'sebanding', 'padan', 'lumayan mahal', 'agak mahal', 'standar', 'kantong'], 'food_beverage': ['kopi', 'coffee', 'espresso', 'latte', 'americano', 'cappuccino', 'manual brew', 'v60', 'mocktail', 'teh', 'tea', 'minuman', 'makanan', 'menu', 'cemilan', 'snack', 'pastry', 'croissant', 'kue', 'roti', 'nasi', 'mie', 'makan', 'minum', 'rasa', 'taste', 'enak', 'lezat', 'nikmat', 'mantap', 'gurih', 'manis', 'pahit', 'asam', 'kecut', 'hambar', 'sedap', 'porsi']}
-POSITIVE_TERMS: set[str] = {'enak', 'lezat', 'nikmat', 'mantap', 'juara', 'segar', 'pas', 'kencang', 'kenceng', 'cepat', 'banyak', 'melimpah', 'lengkap', 'luas', 'lega', 'nyaman', 'tenang', 'adem', 'sejuk', 'asri', 'estetik', 'bagus', 'cantik', 'kece', 'keren', 'cozy', 'murah', 'terjangkau', 'hemat', 'worth it', 'ramah', 'bersih', 'rapi', 'recommended', 'rekomendasi', 'suka', 'puas', 'top', 'oke', 'ok', 'senang', 'bersahabat', 'wangi', 'nagih', 'sempurna', 'love', 'favorit', 'fresh', 'lezatos'}
-NEGATIVE_TERMS: set[str] = {'mahal', 'kemahalan', 'pricey', 'kurang', 'lemot', 'lelet', 'lambat', 'rusak', 'sedikit', 'minim', 'sempit', 'panas', 'pengap', 'bising', 'berisik', 'kotor', 'bau', 'pahit', 'hambar', 'asam', 'kecewa', 'buruk', 'jelek', 'parah', 'keasinan', 'kelamaan', 'jorok', 'gelap', 'bau', 'ribet', 'padat', 'engap', 'kemiskinan', 'boros', 'rugi'}
-NEGATION_TERMS: set[str] = {'tidak', 'tak', 'nggak', 'ngga', 'gak', 'ga', 'gk', 'tdk', 'bukan', 'belum', 'blm', 'kurang'}
-INTENSIFIERS: set[str] = {'sangat', 'banget', 'bgt', 'bngt', 'pol', 'sekali', 'amat', 'super', 'terlalu', 'parah'}
+with Path(__file__).with_name('absa_lexicon.json').open(encoding='utf-8') as lexicon_file:
+    LEXICON = json.load(lexicon_file)
+
+ASPECT_LEXICONS: Dict[str, List[str]] = LEXICON['aspects']
+POSITIVE_TERMS = set(LEXICON['positive'])
+NEGATIVE_TERMS = set(LEXICON['negative'])
+NEGATION_TERMS = set(LEXICON['negation'])
+MODIFIER_WEIGHTS = LEXICON['modifiers']
+ALIASES = LEXICON['slang']
+NOMINALS = set(LEXICON['nominals_with_nya'])
+PRICE_BONUS_TERMS = set(LEXICON['price_bonus'])
+PRICE_VALUE_TERMS = set(LEXICON['price_value'])
+FACILITY_SPEED_TERMS = set(LEXICON['facility_speed'])
+FACILITY_QUANTITY_TERMS = set(LEXICON['facility_quantity'])
+FACILITY_AVAILABILITY_TERMS = set(LEXICON['facility_availability'])
+FACILITY_SHORTAGE_TERMS = set(LEXICON['facility_shortage'])
+LEXICON_WORDS = set().union(POSITIVE_TERMS, NEGATIVE_TERMS, NOMINALS, ALIASES)
+MODIFIER_SCOPE = MODIFIER_WEIGHTS.keys() | set(LEXICON['negation_connectors'])
+SENTIMENT_TERMS = POSITIVE_TERMS | NEGATIVE_TERMS
+PHRASE_PATTERNS = [re.escape(term).replace(r'\ ', r'\s+') for term in sorted(SENTIMENT_TERMS) if ' ' in term]
+PHRASE_TOKENS = re.compile(r'\b(?:' + '|'.join([*PHRASE_PATTERNS, r'\w+']) + r')\b')
+
+
+def normalize_clause(clause: str) -> str:
+    def normalize_word(match: re.Match) -> str:
+        word = match.group()
+        if word not in LEXICON_WORDS:
+            collapsed = re.sub(r'(.)\1+$', r'\1', word)
+            if collapsed in LEXICON_WORDS or (collapsed.endswith('nya') and collapsed[:-3] in NOMINALS):
+                word = collapsed
+        if word.endswith('nya') and word[:-3] in NOMINALS:
+            word = word[:-3]
+        return ALIASES.get(word, word)
+
+    return re.sub(r'\b\w+\b', normalize_word, clause.lower())
+
+
+def tokenize_clause(normalized: str) -> list[str]:
+    tokens = PHRASE_TOKENS.findall(normalized)
+    return [' '.join(token.split()) for token in tokens]
+
 
 @dataclass
 class AspectResult:
@@ -37,51 +75,67 @@ class ABSAPipeline:
         cleaned = [c.strip() for c in raw_clauses if len(c.strip()) > 2]
         return cleaned if cleaned else [text.strip()]
 
-    def analyze_clause_sentiment(self, clause: str, target_aspect: str) -> Tuple[str, float]:
+    def analyze_clause_sentiment(self, clause: str, target_aspect: str, *, trace=None) -> Tuple[str, float]:
         """
         Calculates sentiment polarity and confidence for a single clause
         targeting a specific aspect.
         """
-        tokens = re.findall('\\b\\w+\\b', clause.lower())
+        normalized = normalize_clause(clause)
+        tokens = tokenize_clause(normalized)
+        if trace is not None:
+            trace.update(normalized=normalized, tokens=tokens, adjustments=[],
+                         positive=0.0, negative=0.0, difference=0.0, total=0.0)
         if not tokens:
             return ('neutral', 0.6)
         pos_score = 0.0
         neg_score = 0.0
-        has_unnegated_speed = False
         for i, word in enumerate(tokens):
-            prev_window = tokens[max(0, i - 2):i]
-            is_negated = any((neg in NEGATION_TERMS for neg in prev_window))
-            if not is_negated and word in {'kencang', 'kenceng', 'cepat'}:
-                has_unnegated_speed = True
-            next_window = tokens[i + 1:min(len(tokens), i + 3)]
-            is_intensified = any((intens in INTENSIFIERS for intens in prev_window)) or any((intens in INTENSIFIERS for intens in next_window))
-            weight = 1.4 if is_intensified else 1.0
-            if word in POSITIVE_TERMS:
-                if is_negated:
-                    neg_score += 1.2 * weight
-                else:
-                    pos_score += 1.0 * weight
-            elif word in NEGATIVE_TERMS:
-                if is_negated:
-                    pos_score += 1.1 * weight
-                else:
-                    neg_score += 1.2 * weight
-        if target_aspect == 'facility':
-            if 'banyak' in tokens and any((w in tokens for w in ['colokan', 'stopkontak', 'kursi', 'meja'])):
-                pos_score += 1.5
-            if has_unnegated_speed:
-                pos_score += 1.5
-            if 'susah' in tokens or 'jarang' in tokens or 'dikit' in tokens:
-                neg_score += 1.5
-        if target_aspect == 'price':
-            if any((w in tokens for w in ['terjangkau', 'murah', 'ramah', 'hemat', 'pas'])):
-                if not any((neg in NEGATION_TERMS for neg in tokens[:3])):
-                    pos_score += 1.5
-            if any((w in tokens for w in ['mahal', 'pricey', 'kemahalan'])):
-                if not any((neg in NEGATION_TERMS for neg in tokens[:3])):
-                    neg_score += 1.5
+            positive = word in POSITIVE_TERMS or (target_aspect == 'facility' and word in FACILITY_AVAILABILITY_TERMS)
+            if not positive and word not in NEGATIVE_TERMS:
+                continue
+
+            prefix = i - 1
+            weight = 1.0
+            if prefix >= 0 and tokens[prefix] in MODIFIER_WEIGHTS:
+                weight = MODIFIER_WEIGHTS[tokens[prefix]]
+            while prefix >= 0 and tokens[prefix] in MODIFIER_SCOPE:
+                prefix -= 1
+            negated = prefix >= 0 and tokens[prefix] in NEGATION_TERMS
+            if i + 1 < len(tokens) and tokens[i + 1] in MODIFIER_WEIGHTS:
+                following = tokens[i + 2:i + 3]
+                if not following or following[0] not in SENTIMENT_TERMS:
+                    weight = MODIFIER_WEIGHTS[tokens[i + 1]]
+            if negated:
+                for modifier in tokens[prefix + 1:i]:
+                    weight = LEXICON['negated_modifier_weights'].get(modifier, weight)
+
+            bonus = 0.0
+            if target_aspect == 'facility' and (
+                word in FACILITY_SPEED_TERMS or
+                (word == 'banyak' and FACILITY_QUANTITY_TERMS.intersection(tokens)) or
+                word in FACILITY_SHORTAGE_TERMS
+            ):
+                bonus = 1.5
+            if target_aspect == 'price' and word in PRICE_BONUS_TERMS:
+                bonus = 1.5
+
+            polarity = 'positive' if positive != negated else 'negative'
+            base = (1.1 if negated else 1.0) if polarity == 'positive' else 1.2
+            contribution = (base + bonus) * weight
+            if polarity == 'positive':
+                pos_score += contribution
+            else:
+                neg_score += contribution
+            if trace is not None:
+                trace['adjustments'].append({
+                    'term': word, 'negation': tokens[prefix] if negated else None,
+                    'multiplier': weight, 'base': base, 'bonus': bonus,
+                    'contribution': contribution, 'polarity': polarity,
+                })
         diff = pos_score - neg_score
         total = pos_score + neg_score
+        if trace is not None:
+            trace.update(positive=pos_score, negative=neg_score, difference=diff, total=total)
         if total == 0:
             return ('neutral', 0.7)
         if diff > 0.3:
@@ -93,7 +147,20 @@ class ABSAPipeline:
         else:
             return ('neutral', 0.72)
 
-    def extract_aspects(self, text: str) -> List[AspectResult]:
+    def _detect_aspects(self, clause: str) -> set[str]:
+        normalized = normalize_clause(clause)
+        detected = {
+            aspect for aspect, patterns in self.compiled_aspects.items()
+            if any(pattern.search(normalized) for pattern in patterns)
+        }
+        if {'price', 'food_beverage'} <= detected:
+            evaluations = set(tokenize_clause(normalized))
+            evaluations &= SENTIMENT_TERMS
+            if evaluations and evaluations <= PRICE_VALUE_TERMS:
+                detected.remove('food_beverage')
+        return detected
+
+    def extract_aspects(self, text: str, *, trace=None) -> List[AspectResult]:
         """
         Extracts aspects mentioned in the review text and determines their polarity.
         Returns a list of AspectResult (up to 4, one per detected aspect).
@@ -101,12 +168,37 @@ class ABSAPipeline:
         if not text or not isinstance(text, str):
             return []
         clauses = self._split_into_clauses(text)
+        if trace is not None:
+            trace.update(clauses=clauses, segments=[])
         aspect_matches: Dict[str, List[Tuple[str, str, float]]] = {a: [] for a in ASPECT_LEXICONS}
         for clause in clauses:
-            for aspect, patterns in self.compiled_aspects.items():
-                if any((p.search(clause) for p in patterns)):
-                    sentiment, conf = self.analyze_clause_sentiment(clause, aspect)
-                    aspect_matches[aspect].append((clause, sentiment, conf))
+            parts = re.split(r'\b(?:dan|dn)\b', clause, flags=re.IGNORECASE)
+            detected = [self._detect_aspects(part) for part in parts]
+            if len(parts) > 1 and all(detected) and sum(map(len, detected)) == len(set.union(*detected)):
+                segments = zip(parts, detected)
+            else:
+                segments = [(clause, detected[0] if len(parts) == 1 else self._detect_aspects(clause))]
+            for clause, aspects in segments:
+                segment = {'text': clause.strip(), 'scores': []} if trace is not None else None
+                for aspect in aspects:
+                    if segment is None:
+                        sentiment, conf = self.analyze_clause_sentiment(clause, aspect)
+                    else:
+                        detail = {'aspect': aspect}
+                        sentiment, conf = self.analyze_clause_sentiment(clause, aspect, trace=detail)
+                        detail.update(
+                            matches=[match.group() for pattern in self.compiled_aspects[aspect]
+                                     for match in pattern.finditer(detail['normalized'])],
+                            sentiment=sentiment, confidence=conf,
+                        )
+                        segment['scores'].append(detail)
+                    aspect_matches[aspect].append((clause.strip(), sentiment, conf))
+                if segment is not None:
+                    segment['scores'].sort(key=lambda score: score['aspect'])
+                    if not segment['scores']:
+                        normalized = normalize_clause(clause)
+                        segment.update(normalized=normalized, tokens=tokenize_clause(normalized))
+                    trace['segments'].append(segment)
         results: List[AspectResult] = []
         for aspect, matches in aspect_matches.items():
             if not matches:
@@ -129,7 +221,11 @@ class ABSAPipeline:
             else:
                 final_sentiment = 'neutral'
                 final_conf = 0.7
-            evidence_clause = matches[0][0]
+            evidence_clause = max(
+                (match for match in matches if match[1] == final_sentiment),
+                key=lambda match: match[2],
+                default=matches[0],
+            )[0]
             results.append(AspectResult(aspect=aspect, sentiment=final_sentiment, confidence=final_conf, evidence=evidence_clause))
         return results
 
