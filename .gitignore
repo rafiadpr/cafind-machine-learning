@@ -7,6 +7,8 @@ data/raw/csv_recovery/
 data/db_export/
 data/.browser_profile/
 data/.browser_profile_chrome/
+data/.browser_profile-old/
+data/.browser_profile_chrome-old/
 debug/scraper/
 data/review_repair/
 .browser_profile/
