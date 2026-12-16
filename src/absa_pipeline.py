@@ -1,4 +1,4 @@
-"""Early Cafind ML subset. Advanced search, ranking and database sync are pending."""
+"""Rule-based Indonesian aspect sentiment extraction and database synchronization."""
 import logging
 import re
 import sys
@@ -47,9 +47,12 @@ class ABSAPipeline:
             return ('neutral', 0.6)
         pos_score = 0.0
         neg_score = 0.0
+        has_unnegated_speed = False
         for i, word in enumerate(tokens):
             prev_window = tokens[max(0, i - 2):i]
             is_negated = any((neg in NEGATION_TERMS for neg in prev_window))
+            if not is_negated and word in {'kencang', 'kenceng', 'cepat'}:
+                has_unnegated_speed = True
             next_window = tokens[i + 1:min(len(tokens), i + 3)]
             is_intensified = any((intens in INTENSIFIERS for intens in prev_window)) or any((intens in INTENSIFIERS for intens in next_window))
             weight = 1.4 if is_intensified else 1.0
@@ -66,7 +69,7 @@ class ABSAPipeline:
         if target_aspect == 'facility':
             if 'banyak' in tokens and any((w in tokens for w in ['colokan', 'stopkontak', 'kursi', 'meja'])):
                 pos_score += 1.5
-            if 'kencang' in tokens or 'kenceng' in tokens or 'cepat' in tokens:
+            if has_unnegated_speed:
                 pos_score += 1.5
             if 'susah' in tokens or 'jarang' in tokens or 'dikit' in tokens:
                 neg_score += 1.5
@@ -129,3 +132,80 @@ class ABSAPipeline:
             evidence_clause = matches[0][0]
             results.append(AspectResult(aspect=aspect, sentiment=final_sentiment, confidence=final_conf, evidence=evidence_clause))
         return results
+
+
+async def process_reviews_and_save_to_db(
+    db_session: Any,
+    limit: Optional[int] = None,
+    batch_size: int = 100
+) -> Dict[str, int]:
+    """
+    Reads reviews from the database without aspect_sentiments (or is_processed=False),
+    extracts aspects using ABSAPipeline, and inserts into `aspect_sentiments`.
+    Updates review `is_processed = True`.
+    """
+    from sqlalchemy import select
+    from app.db.models import AspectEnum, AspectSentiment, Review, SentimentEnum
+
+    pipeline = ABSAPipeline()
+
+    # Query reviews needing ABSA processing
+    stmt = (
+        select(Review)
+        .where(Review.is_processed == False)  # noqa: E712
+        .order_by(Review.created_at.asc())
+    )
+    if limit:
+        stmt = stmt.limit(limit)
+
+    result = await db_session.execute(stmt)
+    unprocessed_reviews = result.scalars().all()
+
+    total_reviews = len(unprocessed_reviews)
+    logger.info(f"Found {total_reviews} reviews to process for ABSA.")
+
+    if total_reviews == 0:
+        return {"processed_reviews": 0, "inserted_aspects": 0}
+
+    inserted_aspects_count = 0
+    aspect_records = []
+
+    for rev in unprocessed_reviews:
+        aspect_results = pipeline.extract_aspects(rev.text or rev.raw_text or "")
+        for ar in aspect_results:
+            try:
+                aspect_enum_val = AspectEnum(ar.aspect)
+                sentiment_enum_val = SentimentEnum(ar.sentiment)
+            except ValueError:
+                continue
+
+            as_row = AspectSentiment(
+                id=uuid.uuid4(),
+                review_id=rev.id,
+                cafe_id=rev.cafe_id,
+                aspect=aspect_enum_val,
+                sentiment=sentiment_enum_val,
+                confidence=float(ar.confidence),
+            )
+            aspect_records.append(as_row)
+            inserted_aspects_count += 1
+
+        rev.is_processed = True
+
+        if len(aspect_records) >= batch_size:
+            db_session.add_all(aspect_records)
+            await db_session.commit()
+            aspect_records = []
+
+    if aspect_records:
+        db_session.add_all(aspect_records)
+        await db_session.commit()
+
+    await db_session.commit()
+    logger.info(
+        f"ABSA completed: processed {total_reviews} reviews, inserted {inserted_aspects_count} aspect records."
+    )
+    return {
+        "processed_reviews": total_reviews,
+        "inserted_aspects": inserted_aspects_count,
+    }

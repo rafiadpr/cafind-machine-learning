@@ -1,4 +1,4 @@
-"""Early Cafind ML subset. Advanced search, ranking and database sync are pending."""
+"""SBERT indexing, multi-aspect filtering, ranking and review highlights."""
 import json
 import logging
 import os
@@ -15,6 +15,10 @@ PROCESSED_DATA_DIR = BASE_ML_DIR / 'data' / 'processed'
 EMBEDDINGS_FILE = PROCESSED_DATA_DIR / 'cafe_embeddings.npy'
 ID_MAP_FILE = PROCESSED_DATA_DIR / 'cafe_id_map.json'
 DEFAULT_MODEL_NAME = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
+_GENERIC_NAME_WORDS = {
+    'cafe', 'kafe', 'coffee', 'kopi', 'kedai', 'warkop', 'tempat',
+    'untuk', 'buat', 'dengan', 'yang', 'dan', 'di', 'ke', 'dari', 'for',
+}
 
 class SBERTModelManager:
     """Thread-safe Singleton manager for loading the SentenceTransformer model."""
@@ -65,46 +69,247 @@ class SemanticVibeEngine:
         return False
 
     @staticmethod
-    def construct_cafe_document(cafe, reviews, absa_summary=None):
-        parts = [str(cafe.get('name', '')), str(cafe.get('address', ''))]
-        parts.extend((str(review.get('text', '')) for review in reviews[:3]))
-        return ' '.join(parts).strip()
+    def construct_cafe_document(
+        cafe: Dict[str, Any],
+        reviews: List[Dict[str, Any]],
+        absa_summary: Optional[Dict[str, str]] = None
+    ) -> str:
+        """
+        Creates a dense textual representation combining cafe name, categories,
+        address, positive ABSA vibes, and representative review snippets.
+        """
+        name = cafe.get("name", "")
+        address = cafe.get("address", "")
+        categories = cafe.get("categories", [])
+        if isinstance(categories, list):
+            cat_str = ", ".join(categories)
+        else:
+            cat_str = str(categories)
 
-    def build_and_save_index(self, cafe_documents):
+        # ABSA vibe descriptors
+        vibe_phrases = []
+        if absa_summary:
+            if absa_summary.get("ambience") == "positive":
+                vibe_phrases.append("suasana nyaman, estetik, tempat santai, adem")
+            if absa_summary.get("facility") == "positive":
+                vibe_phrases.append("fasilitas lengkap, wifi kencang, colokan banyak, cocok nugas wfc")
+            if absa_summary.get("price") == "positive":
+                vibe_phrases.append("harga murah, terjangkau, ramah kantong mahasiswa")
+            if absa_summary.get("food_beverage") == "positive":
+                vibe_phrases.append("kopi enak, menu makanan lezat, minuman berkualitas")
+
+        # Select top informative reviews (prioritize higher rating and substantive length)
+        selected_reviews = []
+        for r in reviews:
+            text = r.get("text", "")
+            if len(text.strip()) > 15:
+                selected_reviews.append(text.strip())
+            if len(selected_reviews) >= 8:
+                break
+
+        doc_parts = [
+            f"Kafe {name}.",
+            f"Kategori: {cat_str}." if cat_str else "",
+            f"Alamat di {address}." if address else "",
+            f"Karakteristik suasana: {', '.join(vibe_phrases)}." if vibe_phrases else "",
+            "Ulasan pelanggan: " + " ".join(selected_reviews) if selected_reviews else ""
+        ]
+        return " ".join([p for p in doc_parts if p]).strip()
+
+    def build_and_save_index(
+        self,
+        cafe_documents: List[Dict[str, Any]]
+    ) -> Tuple[np.ndarray, List[Dict[str, Any]]]:
+        """
+        Computes normalized SBERT embeddings for all cafe documents and persists
+        them to disk as cafe_embeddings.npy and cafe_id_map.json.
+        """
         if not cafe_documents:
-            raise ValueError('No cafe documents provided for indexing')
-        model = SBERTModelManager.get_model(self.model_name)
-        self.embeddings = model.encode([doc['document_text'] for doc in cafe_documents], normalize_embeddings=True, convert_to_numpy=True)
-        self.cafe_records = [dict(doc, cafe_id=str(doc['cafe_id'])) for doc in cafe_documents]
-        self.embeddings_path.parent.mkdir(parents=True, exist_ok=True)
-        self.id_map_path.parent.mkdir(parents=True, exist_ok=True)
-        np.save(self.embeddings_path, self.embeddings)
-        self.id_map_path.write_text(json.dumps(self.cafe_records, ensure_ascii=False), encoding='utf-8')
-        return (self.embeddings, self.cafe_records)
+            raise ValueError("No cafe documents provided for indexing.")
 
-    def search_vibe(self, query, aspect_filters=None, limit=10, min_similarity=0.15):
+        texts = [doc["document_text"] for doc in cafe_documents]
+        model = SBERTModelManager.get_model(self.model_name)
+
+        logger.info(f"Generating embeddings for {len(texts)} cafes via SBERT...")
+        # L2-normalized embeddings enable cosine similarity via matrix dot product
+        embeddings = model.encode(
+            texts,
+            show_progress_bar=True,
+            normalize_embeddings=True,
+            batch_size=32,
+            convert_to_numpy=True
+        )
+
+        self.embeddings = embeddings
+        self.cafe_records = [
+            {
+                "index": i,
+                "cafe_id": str(doc["cafe_id"]),
+                "name": doc.get("name", ""),
+                "address": doc.get("address", ""),
+                "rating": doc.get("rating", 0.0),
+                "review_count": doc.get("review_count", 0),
+                "categories": doc.get("categories", []),
+                "absa_profile": doc.get("absa_profile", {}),
+                "sample_reviews": doc.get("sample_reviews", [])
+            }
+            for i, doc in enumerate(cafe_documents)
+        ]
+
+        # Save to disk
+        self.embeddings_path.parent.mkdir(parents=True, exist_ok=True)
+        np.save(self.embeddings_path, self.embeddings)
+        with open(self.id_map_path, "w", encoding="utf-8") as f:
+            json.dump(self.cafe_records, f, indent=2, ensure_ascii=False)
+
+        logger.info(
+            f"Successfully saved SBERT index to {self.embeddings_path} and {self.id_map_path}"
+        )
+        return self.embeddings, self.cafe_records
+
+    def search_vibe(
+        self,
+        query: str,
+        aspect_filters: Optional[Dict[str, str]] = None,
+        limit: int = 10,
+        min_similarity: float = 0.15,
+        strict_aspects: bool = False,
+    ) -> List[Dict[str, Any]]:
+        """
+        Executes semantic vibe search:
+          1. Encodes user query into 384-d normalized vector.
+          2. Calculates cosine similarity via dot product against all cafes.
+          3. Evaluates ABSA aspect filters / intent boosts.
+          4. Returns top cafes sorted by combined score with relevant highlights.
+        """
+        if limit < 1:
+            raise ValueError("Limit must be positive.")
+        if self.embeddings is None or not self.cafe_records:
+            loaded = self._load_index_if_exists()
+            if not loaded or self.embeddings is None:
+                raise RuntimeError(
+                    "SBERT index not loaded. Please run index generation first."
+                )
+
         if not query or not query.strip():
             return []
-        if limit < 1:
-            raise ValueError('Limit must be positive')
-        if aspect_filters:
-            if len(aspect_filters) > 1:
-                raise NotImplementedError('This preview supports one aspect filter only')
-            for aspect, sentiment in aspect_filters.items():
-                if aspect not in {'ambience', 'facility', 'price', 'food_beverage'} or sentiment not in {'positive', 'negative', 'neutral'}:
-                    raise ValueError('Unknown aspect or sentiment')
-        if self.embeddings is None and (not self._load_index_if_exists()):
-            raise RuntimeError('Build the cafe embedding index first')
-        if len(self.cafe_records) != len(self.embeddings):
-            raise ValueError('Embedding index and cafe records do not match')
+
         model = SBERTModelManager.get_model(self.model_name)
-        vector = model.encode([query.strip()], normalize_embeddings=True, convert_to_numpy=True)[0]
-        similarities = np.dot(self.embeddings, vector)
+        query_embedding = model.encode(
+            [query.strip()],
+            normalize_embeddings=True,
+            convert_to_numpy=True
+        )[0]
+
+        # Cosine similarity via dot product (both query and corpus vectors are L2-normalized)
+        similarities = np.dot(self.embeddings, query_embedding)
+
+        query_keywords = re.findall(r"\b\w+\b", query.lower())
+        name_keywords = [word for word in query_keywords if word not in _GENERIC_NAME_WORDS]
+        name_query = ' '.join(name_keywords)
         results = []
-        for record, similarity in zip(self.cafe_records, similarities):
-            profile = record.get('absa_profile', {})
-            if aspect_filters and any((profile.get(aspect) != sentiment for aspect, sentiment in aspect_filters.items())):
+
+        for idx, sim in enumerate(similarities):
+            record = self.cafe_records[idx]
+            absa_prof = record.get("absa_profile", {})
+
+            # Aspect filtering / boosting
+            filter_match = True
+            boost = 0.0
+
+            if aspect_filters:
+                for req_aspect, req_sentiment in aspect_filters.items():
+                    actual_sentiment = absa_prof.get(req_aspect)
+                    if actual_sentiment is not None:
+                        actual_lower = actual_sentiment.lower()
+                        req_lower = req_sentiment.lower()
+                        if actual_lower == req_lower:
+                            boost += 0.12  # Reward exact positive match
+                        elif actual_lower == "neutral":
+                            boost += 0.02  # Neutral is acceptable (not eliminated)
+                        else:
+                            # Explicitly negative when positive requested (or vice-versa)
+                            filter_match = False
+                    else:
+                        # Aspect not yet tagged: neutral behavior, keep in results
+                        pass
+
+            if name_keywords:
+                record_words = re.findall(r"\b\w+\b", record.get("name", "").lower())
+                name_phrase = ' '.join(word for word in record_words if word not in _GENERIC_NAME_WORDS)
+                if record_words == query_keywords or (
+                    len(name_query) >= 3 and f' {name_query} ' in f' {name_phrase} '
+                ):
+                    boost += 0.35
+                elif any(len(word) >= 4 and word in record_words for word in name_keywords):
+                    boost += 0.15
+
+            if not filter_match:
                 continue
-            if float(similarity) >= min_similarity:
-                results.append(dict(record, similarity_score=round(float(similarity), 4), final_score=round(float(similarity), 4)))
-        return sorted(results, key=lambda result: result['final_score'], reverse=True)[:limit]
+
+            final_score = float(sim) + boost
+            if final_score < min_similarity:
+                continue
+
+            # Extract relevant positive highlights matching query intent
+            highlights = self._extract_relevant_highlights(
+                record.get("sample_reviews", []),
+                query_keywords,
+                absa_prof
+            )
+
+            results.append({
+                "cafe_id": record["cafe_id"],
+                "name": record["name"],
+                "address": record["address"],
+                "rating": record["rating"],
+                "review_count": record["review_count"],
+                "categories": record["categories"],
+                "similarity_score": round(float(sim), 4),
+                "final_score": round(final_score, 4),
+                "absa_profile": absa_prof,
+                "highlights": highlights
+            })
+
+        # Sort by final_score descending
+        results.sort(key=lambda x: x["final_score"], reverse=True)
+        return results[:limit]
+
+    def _extract_relevant_highlights(
+        self,
+        reviews: List[str],
+        query_keywords: List[str],
+        absa_profile: Dict[str, str]
+    ) -> List[str]:
+        """Extracts 1-3 review sentences that best match query keywords and positive vibes."""
+        scored_sentences = []
+        for rev in reviews:
+            # Split review into sentences
+            sentences = re.split(r"[.!?\n]+", rev)
+            for s in sentences:
+                s_clean = s.strip()
+                if len(s_clean) < 15 or len(s_clean) > 200:
+                    continue
+
+                s_lower = s_clean.lower()
+                # Keyword overlap
+                kw_hits = sum(1 for kw in query_keywords if kw in s_lower and len(kw) > 2)
+                # Positive vibe term hit
+                pos_hits = sum(1 for p in ["enak", "nyaman", "kencang", "estetik", "murah", "adem", "lengkap"] if p in s_lower)
+
+                score = kw_hits * 2.0 + pos_hits * 1.0
+                if score > 0:
+                    scored_sentences.append((score, s_clean))
+
+        scored_sentences.sort(key=lambda x: x[0], reverse=True)
+        # Deduplicate and return top 2
+        seen = set()
+        highlights = []
+        for _, s in scored_sentences:
+            if s not in seen:
+                seen.add(s)
+                highlights.append(s)
+            if len(highlights) >= 2:
+                break
+
+        return highlights
