@@ -48,6 +48,10 @@ ipykernel==6.29.5
 python-dotenv==1.0.1
 loguru==0.7.3
 
+# Labeled evaluation workbooks
+openpyxl>=3.1,<4
+
+# PostgreSQL pipeline dependencies
 sqlalchemy>=2.0.36
 greenlet>=3.1.1
 asyncpg>=0.29.0

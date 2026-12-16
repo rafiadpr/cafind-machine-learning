@@ -1,0 +1,22 @@
+[
+  [null, "wifi tidak berfungsi", "facility", "negative", "Negasi membalik penilaian bahwa Wi-Fi berfungsi."],
+  [null, "wifi tidak lambat", "facility", "positive", "Negasi atas kata lambat tetap terbaca sebagai penilaian positif."],
+  [null, "wifi tidak terlalu cepat", "facility", "negative", "Terlalu dalam lingkup negasi melemahkan kekuatan penilaian."],
+  [null, "kopi ini harganya tidak terlalu mahal", "price", "positive", "Bonus harga mengikuti negasi pada kata mahal."],
+  [null, "harganya oke", "price", "positive", "Akhiran nya pada nomina harga dikenali."],
+  [null, "makanannya enak", "food_beverage", "positive", "Kata enak sudah memberi label ini pada aturan lama."],
+  [null, "colokannya sedikit", "facility", "negative", "Akhiran nya pada colokan dikenali."],
+  [null, "kopinya agak enak", "food_beverage", "positive", "Agak mengurangi bobot penilaian."],
+  [null, "kopinya cukup enak", "food_beverage", "positive", "Cukup menurunkan bobot lebih sedikit daripada agak."],
+  [null, "kopinya sangat enak", "food_beverage", "positive", "Sangat memperkuat bobot seperti banget."],
+  [null, "harga terlalu mahal", "price", "negative", "Terlalu memperkuat keluhan harga."],
+  ["abf0e4ee-8bfd-485d-ae05-4b16865747ac", null, "price", "positive", "Murce dipadankan dengan murah."],
+  ["441a1b72-0d5a-46e2-8e83-84b5566c7090", null, "food_beverage", "positive", "Josjis menambah bobot pada aspek yang disebut."],
+  ["494da774-97e9-4eea-a66a-6b1f512fefdc", null, "food_beverage", "positive", "Mantul menilai aspek makan yang disebut."],
+  ["421736fa-cd8c-4b6b-84be-bd53bb41d29a", null, "facility", "negative", "Lemot tetap negatif dan bentuk poll dikenali sebagai penguat."],
+  ["b2efe6fd-bc60-4de2-a7bc-9283bd4ce13b", null, "ambience", "negative", "Negasi pada keurus berhenti sebelum kata kotor. Penguat bgt berlaku pada kotor."],
+  ["c17a5179-45a1-4ea1-a229-c885891de187", null, "price", "positive", "Worth it dinilai sebagai satu frasa dan bgt memperkuatnya."],
+  ["3aab6fa9-f491-4369-95de-8d822bf8d070", null, "food_beverage", "positive", "Wenak dipadankan dengan enak."],
+  [null, "harganya bikin kantong jebol", "price", "negative", "Kantong jebol dibaca sebagai satu frasa negatif."],
+  [null, "Wi-Fi cepat sekali sampai satu pesan butuh sejam.", "facility", "negative", "Aturan membaca cepat secara literal dan melewatkan pertentangan dengan waktu pengiriman."]
+]
