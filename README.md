@@ -49,7 +49,7 @@ playwright install chromium
 python scripts/scraper.py
 
 # Kata kunci dan kuota khusus
-python scripts/scraper.py --query "cafe Kota Malang" --max-cafes 5 --reviews-per-cafe 20
+python scripts/scraper.py --query "cafe Kota Malang" --max-cafes 30 --reviews-per-cafe 30
 
 # Lanjutkan pengambilan data
 python scripts/scraper.py --resume
