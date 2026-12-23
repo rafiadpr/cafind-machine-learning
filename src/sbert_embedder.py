@@ -24,15 +24,13 @@ import numpy as np
 logger = logging.getLogger("cafind.sbert")
 
 # ─── File Paths ───────────────────────────────────────────────────────────────
-CURRENT_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = CURRENT_DIR.parent.parent
-BASE_ML_DIR = PROJECT_ROOT / "machine_learning"
-PROCESSED_DATA_DIR = BASE_ML_DIR / "data" / "processed"
+ML_DIR = Path(__file__).resolve().parents[1]
+PROCESSED_DATA_DIR = ML_DIR / "data" / "processed"
 
 EMBEDDINGS_FILE = PROCESSED_DATA_DIR / "cafe_embeddings.npy"
 ID_MAP_FILE = PROCESSED_DATA_DIR / "cafe_id_map.json"
 
-DEFAULT_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+DEFAULT_MODEL_NAME = str(ML_DIR / "model" / "sbert")
 
 
 # ─── Singleton SBERT Model Manager ───────────────────────────────────────────

@@ -9,6 +9,7 @@ import shutil
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 if __package__:
     from .scraper_storage import CAFE_FIELDS, REVIEW_FIELDS, _write_rows
@@ -16,6 +17,7 @@ else:
     from scraper_storage import CAFE_FIELDS, REVIEW_FIELDS, _write_rows
 
 ROOT = Path(__file__).resolve().parents[2]
+EXPORT_LOCK = 0x4341464A
 
 
 def csv_value(value):
@@ -44,23 +46,14 @@ def prepare_rows(cafes, reviews):
 
 
 def write_snapshot(directory, cafes, reviews):
-    """Validate before writing; retain a backup when replacing existing CSV files."""
+    """Validate both staged CSVs and back up the existing pair before publishing."""
     cafes, reviews = prepare_rows(cafes, reviews)
     directory.mkdir(parents=True, exist_ok=True)
-    existing = [directory / name for name in ("cafes.csv", "reviews.csv") if (directory / name).exists()]
+    tables = (("cafes.csv", CAFE_FIELDS, cafes), ("reviews.csv", REVIEW_FIELDS, reviews))
+    existing = {name for name, _, _ in tables if (directory / name).exists()}
     backup = None
     if existing:
         backup = directory / ".csv_backups" / f"before_db_export_{datetime.now(timezone.utc):%Y%m%dT%H%M%S}_{uuid.uuid4().hex[:8]}"
-        backup.mkdir(parents=True)
-        for path in existing:
-            shutil.copy2(path, backup / path.name)
-    for name, fields, rows in (("cafes.csv", CAFE_FIELDS, cafes), ("reviews.csv", REVIEW_FIELDS, reviews)):
-        _write_rows(directory / name, fields, rows)
-        with (directory / name).open(newline="", encoding="utf-8") as file:
-            saved = list(csv.DictReader(file))
-        expected = [{key: str(value) for key, value in row.items()} for row in rows]
-        if saved != expected:
-            raise RuntimeError(f"CSV verification failed: {directory / name}")
     report = {
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "cafes": len(cafes), "reviews": len(reviews),
@@ -73,21 +66,54 @@ def write_snapshot(directory, cafes, reviews):
             "Only data already stored in the database can be recovered.",
         ],
     }
-    (directory / "database_export.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    with TemporaryDirectory(dir=directory, prefix=".db_export_") as work:
+        staged = Path(work)
+        for name, fields, rows in tables:
+            _write_rows(staged / name, fields, rows)
+            with (staged / name).open(newline="", encoding="utf-8") as file:
+                saved = list(csv.DictReader(file))
+            expected = [{key: str(value) for key, value in row.items()} for row in rows]
+            if saved != expected:
+                raise RuntimeError(f"CSV verification failed: {directory / name}")
+
+        report_name = "database_export.json"
+        (staged / report_name).write_text(json.dumps(report, indent=2), encoding="utf-8")
+        if backup:
+            backup.mkdir(parents=True)
+            for name in sorted(existing):
+                shutil.copy2(directory / name, backup / name)
+        replaced = []
+        try:
+            for name, _, _ in tables:
+                os.replace(staged / name, directory / name)
+                replaced.append(name)
+            os.replace(staged / report_name, directory / report_name)
+        except OSError:
+            for name in reversed(replaced):
+                if name in existing:
+                    shutil.copy2(backup / name, staged / name)
+                    os.replace(staged / name, directory / name)
+                else:
+                    (directory / name).unlink()
+            raise
     return report
 
 
-async def export_database(directory):
+async def export_database(directory, *, database_url=None):
     import asyncpg
-    from dotenv import load_dotenv
 
-    load_dotenv(ROOT / "backend" / ".env")
-    url = os.environ.get("DATABASE_URL", "")
-    if not url:
+    if database_url is None:
+        from dotenv import load_dotenv
+
+        load_dotenv(ROOT / "cafind-backend" / ".env")
+        database_url = os.environ.get("DATABASE_URL", "")
+    if not database_url:
         raise RuntimeError("DATABASE_URL tidak tersedia; periksa backend/.env")
-    url = url.replace("postgresql+asyncpg://", "postgresql://", 1)
-    connection = await asyncpg.connect(url, timeout=15)
+    url = database_url.replace("postgresql+asyncpg://", "postgresql://", 1)
+    connection = await asyncpg.connect(url, timeout=15, command_timeout=30)
     try:
+        # Lock before reading the snapshot so concurrent exports publish in snapshot order.
+        await connection.execute("SELECT pg_advisory_lock($1::bigint)", EXPORT_LOCK)
         async with connection.transaction(isolation="repeatable_read", readonly=True):
             cafes = await connection.fetch("""
                 SELECT id AS cafe_id, name, address, latitude, longitude, rating,
@@ -101,9 +127,9 @@ async def export_database(directory):
                        created_at AS scraped_at
                 FROM reviews ORDER BY cafe_id, id
             """)
+        return write_snapshot(directory, cafes, reviews)
     finally:
         await connection.close()
-    return write_snapshot(directory, cafes, reviews)
 
 
 def main():
