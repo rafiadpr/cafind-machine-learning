@@ -22,6 +22,7 @@ Indonesian NLP notes:
 
 from __future__ import annotations
 
+import argparse
 import logging
 import re
 import sys
@@ -35,13 +36,6 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_RAW = BASE_DIR / "data" / "raw"
 DATA_PROCESSED = BASE_DIR / "data" / "processed"
-
-CAFES_CSV = DATA_RAW / "cafes.csv"
-REVIEWS_CSV = DATA_RAW / "reviews.csv"
-
-CAFES_CLEAN = DATA_PROCESSED / "cafes_clean.csv"
-REVIEWS_CLEAN = DATA_PROCESSED / "reviews_clean.csv"
-ABSA_TRAIN = DATA_PROCESSED / "absa_train.csv"
 
 # ─── Logging ──────────────────────────────────────────────────────────────────
 
@@ -257,7 +251,11 @@ def preprocess_reviews(df_reviews: pd.DataFrame) -> pd.DataFrame:
     df_reviews["text_clean"] = df_reviews["text"].progress_apply(clean_text)
 
     # Compute text stats for quality filtering
-    stats = df_reviews["text_clean"].apply(compute_text_stats).apply(pd.Series)
+    stats = pd.DataFrame(
+        df_reviews["text_clean"].map(compute_text_stats).tolist(),
+        index=df_reviews.index,
+        columns=["word_count", "char_count", "avg_word_len"],
+    )
     df_reviews = pd.concat([df_reviews, stats], axis=1)
 
     # Filter: remove reviews that are too short (< 5 words) or empty after cleaning
@@ -269,7 +267,8 @@ def preprocess_reviews(df_reviews: pd.DataFrame) -> pd.DataFrame:
     df_reviews["rating"] = pd.to_numeric(df_reviews["rating"], errors="coerce")
 
     log.info(f"  Reviews after cleaning: {len(df_reviews):,}")
-    log.info(f"  Avg review length: {df_reviews['word_count'].mean():.1f} words")
+    if not df_reviews.empty:
+        log.info(f"  Avg review length: {df_reviews['word_count'].mean():.1f} words")
 
     return df_reviews
 
@@ -304,23 +303,21 @@ def create_absa_template(df_reviews: pd.DataFrame) -> pd.DataFrame:
     return df_absa
 
 
-def run() -> None:
+def run(raw_dir: Path = DATA_RAW, output_dir: Path = DATA_PROCESSED) -> None:
     import pandas as pd
 
-    DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
+    cafes_csv = raw_dir / "cafes.csv"
+    reviews_csv = raw_dir / "reviews.csv"
 
     # ── Load raw data ──
-    if not CAFES_CSV.exists() or not REVIEWS_CSV.exists():
+    if not cafes_csv.is_file() or not reviews_csv.is_file():
         log.error(
-            "Raw data not found! Run the scraper first:\n"
-            "  python scripts/scraper.py\n"
-            "Or load a Kaggle dataset:\n"
-            "  python scripts/dataset_loader.py --input data/raw/your_dataset.csv"
+            "Expected cafes.csv and reviews.csv in %s. Run the scraper or dataset loader first.", raw_dir
         )
         sys.exit(1)
 
-    df_cafes = pd.read_csv(CAFES_CSV)
-    df_reviews = pd.read_csv(REVIEWS_CSV)
+    df_cafes = pd.read_csv(cafes_csv)
+    df_reviews = pd.read_csv(reviews_csv)
 
     log.info(f"Raw data loaded: {len(df_cafes):,} cafes, {len(df_reviews):,} reviews")
 
@@ -337,14 +334,18 @@ def run() -> None:
     df_absa = create_absa_template(df_reviews_clean)
 
     # ── Save ──
-    df_cafes_clean.to_csv(CAFES_CLEAN, index=False)
-    df_reviews_clean.to_csv(REVIEWS_CLEAN, index=False)
-    df_absa.to_csv(ABSA_TRAIN, index=False)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    cafes_clean = output_dir / "cafes_clean.csv"
+    reviews_clean = output_dir / "reviews_clean.csv"
+    absa_train = output_dir / "absa_train.csv"
+    df_cafes_clean.to_csv(cafes_clean, index=False)
+    df_reviews_clean.to_csv(reviews_clean, index=False)
+    df_absa.to_csv(absa_train, index=False)
 
     log.info("\nPreprocessing complete!")
-    log.info(f"  Cafes   : {len(df_cafes):,}  -> {len(df_cafes_clean):,}  -> {CAFES_CLEAN}")
-    log.info(f"  Reviews : {len(df_reviews):,}  -> {len(df_reviews_clean):,}  -> {REVIEWS_CLEAN}")
-    log.info(f"  ABSA template: {len(df_absa):,} rows  -> {ABSA_TRAIN}")
+    log.info(f"  Cafes   : {len(df_cafes):,}  -> {len(df_cafes_clean):,}  -> {cafes_clean}")
+    log.info(f"  Reviews : {len(df_reviews):,}  -> {len(df_reviews_clean):,}  -> {reviews_clean}")
+    log.info(f"  ABSA template: {len(df_absa):,} rows  -> {absa_train}")
     log.info(
         "\nNext step: manually label a subset in data/labeled/ for ABSA training,\n"
         "or run weak supervision in train_absa.py"
@@ -352,4 +353,8 @@ def run() -> None:
 
 
 if __name__ == "__main__":
-    run()
+    parser = argparse.ArgumentParser(description="Clean the raw Cafind CSV dataset.")
+    parser.add_argument("--raw-dir", type=Path, default=DATA_RAW, help="Folder with cafes.csv and reviews.csv")
+    parser.add_argument("--output-dir", type=Path, default=DATA_PROCESSED, help="Folder for preprocessed CSV files")
+    args = parser.parse_args()
+    run(args.raw_dir, args.output_dir)

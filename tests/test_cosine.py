@@ -1,6 +1,16 @@
+from pathlib import Path
+
 import numpy as np
 
 from src.sbert_embedder import SBERTModelManager, SemanticVibeEngine
+
+
+def test_default_index_is_in_the_current_ml_checkout(monkeypatch):
+    monkeypatch.setattr(SemanticVibeEngine, "_load_index_if_exists", lambda self: False)
+    engine = SemanticVibeEngine()
+    processed = Path(__file__).resolve().parents[1] / "data" / "processed"
+    assert engine.embeddings_path == processed / "cafe_embeddings.npy"
+    assert engine.id_map_path == processed / "cafe_id_map.json"
 
 
 def test_index_cosine_preserves_normalized_vectors_and_exact_order(monkeypatch, tmp_path):

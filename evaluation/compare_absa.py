@@ -20,14 +20,23 @@ POLARITIES = ("positive", "negative", "neutral")
 CLASSES = (*POLARITIES, "absent")
 
 
-def load_splits(milestone, reviews_csv):
+def load_evaluation_reviews(reviews_csv, review_ids):
+    backups = reviews_csv.parent / ".csv_backups"
+    archived = sorted(backups.glob(f"before_db_export_*/{reviews_csv.name}"), reverse=True)
+    for source in (reviews_csv, *archived):
+        with source.open(encoding="utf-8-sig", newline="") as stream:
+            reviews = {row["review_id"]: row["text"] for row in csv.DictReader(stream)}
+        if review_ids.issubset(reviews):
+            return reviews, source
+    raise ValueError("ID ulasan berlabel tidak lengkap di CSV saat ini maupun cadangan ekspor database.")
+
+
+def load_evaluation_data(milestone, reviews_csv):
     with (milestone / "dataset-validasi-absa-f3-cafind.csv").open(encoding="utf-8-sig", newline="") as f:
         validation = [
             (row["id_validasi"], row["teks"], {a: LABELS[row[a]] for a in ASPECTS})
             for row in csv.DictReader(f)
         ]
-    with reviews_csv.open(encoding="utf-8-sig", newline="") as f:
-        reviews = {row["review_id"]: row["text"] for row in csv.DictReader(f)}
     book = load_workbook(milestone / "hasil-evaluasi-absa-f4-cafind.xlsx", read_only=True, data_only=True)
     gold = defaultdict(dict)
     try:
@@ -36,10 +45,16 @@ def load_splits(milestone, reviews_csv):
                 gold[code, review_id][aspect] = LABELS[label]
     finally:
         book.close()
+    reviews, source = load_evaluation_reviews(reviews_csv, {review_id for _, review_id in gold})
     test = [(code, reviews[review_id], labels) for (code, review_id), labels in gold.items()]
     assert len(validation) == 24 and len(test) == 39
     assert all(set(labels) == set(ASPECTS) for _, _, labels in test)
-    return {"validasi": validation, "uji": test}
+    return {"validasi": validation, "uji": test}, source
+
+
+def load_splits(milestone, reviews_csv):
+    splits, _ = load_evaluation_data(milestone, reviews_csv)
+    return splits
 
 
 def evaluate(pipeline, reviews):
@@ -131,13 +146,14 @@ if __name__ == "__main__":
     parser.add_argument("--baseline-only", action="store_true")
     args = parser.parse_args()
     print("Memuat label validasi dan uji ABSA.", flush=True)
-    splits = load_splits(args.milestone, args.reviews_csv)
+    splits, source = load_evaluation_data(args.milestone, args.reviews_csv)
+    print(f"Sumber ulasan evaluasi: {source}.", flush=True)
     print("Mengevaluasi ABSA pada " + ", ".join(f"{len(rows)} ulasan {split}" for split, rows in splits.items()),
           flush=True)
     scores = compare(splits, args.baseline_only)
     if not args.baseline_only:
         cases = json.loads(Path(__file__).with_name("cases.json").read_text(encoding="utf-8"))
-        scores["kasus_khusus"] = case_table(cases, args.reviews_csv)
+        scores["kasus_khusus"] = case_table(cases, source)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(scores, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("Evaluasi ABSA selesai.", flush=True)

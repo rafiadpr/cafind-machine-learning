@@ -114,7 +114,4 @@ def compile_tag_patterns() -> Dict[str, List[re.Pattern]]:
 
 
 def get_async_engine():
-    db_url = os.getenv(
-        "DATABASE_URL",
-        "postgresql+asyncpg://postgres:andre123@localhost:5434/cafind"
-    )
+    db_url = os.environ["DATABASE_URL"]

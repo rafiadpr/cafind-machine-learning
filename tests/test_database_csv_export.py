@@ -1,9 +1,11 @@
 import csv
+import os
 import tempfile
 import unittest
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.export_database_csv import prepare_rows, write_snapshot
 
@@ -38,6 +40,29 @@ class DatabaseCsvExportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing"):
                 write_snapshot(root, [], [{"review_id": "r1", "cafe_id": "missing"}])
             self.assertEqual(path.read_bytes(), b"original")
+
+    def test_second_csv_failure_restores_previous_pair_and_keeps_backups(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            previous = {"cafes.csv": b"cafes before export", "reviews.csv": b"reviews before export"}
+            for name, content in previous.items():
+                (root / name).write_bytes(content)
+            replace = os.replace
+
+            def fail_reviews(source, destination):
+                if destination == root / "reviews.csv":
+                    raise PermissionError("reviews.csv is open")
+                return replace(source, destination)
+
+            with patch("scripts.export_database_csv.os.replace", side_effect=fail_reviews):
+                with self.assertRaises(PermissionError):
+                    write_snapshot(root, [{"cafe_id": "c1"}], [{"review_id": "r1", "cafe_id": "c1"}])
+
+            backup, = (root / ".csv_backups").iterdir()
+            for name, content in previous.items():
+                self.assertEqual((root / name).read_bytes(), content)
+                self.assertEqual((backup / name).read_bytes(), content)
+            self.assertFalse((root / "database_export.json").exists())
 
     def test_duplicate_ids_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "Duplicate cafe"):
